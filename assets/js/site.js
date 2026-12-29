@@ -9,15 +9,38 @@
  // Full screen menu.
  const trig=document.querySelector('.menu-trigger'),plane=document.querySelector('.menu-plane'),links=[...document.querySelectorAll('.menu-link')],copy=document.querySelector('.menu-copy');
  const current=document.body.dataset.page||'home';
- const texts={home:['Home','Start at the threshold.'],studio:['Studio','Cinema / Literature / Architecture'],expertise:['Expertise','Personal branding / Content / Social'],work:['Work','Selected concept studies'],thinking:['Thinking','Notes published on Substack'],contact:['Contact','Start a conversation.']};
+ const texts={home:['Home','Start at the threshold.'],studio:['Studio','Cinema / Literature / Architecture'],expertise:['Expertise','Brand / Social / Web / Marketing'],work:['Work','Selected concept studies'],thinking:['Thinking','Notes published on Substack'],contact:['Contact','Start a conversation.']};
  function setPreview(k){if(!copy)return;copy.classList.add('swap');setTimeout(()=>{const t=texts[k]||texts[current]||texts.home;copy.innerHTML=`<strong>${t[0]}</strong>${t[1]}`;copy.classList.remove('swap')},120)}
  if(trig&&plane){trig.addEventListener('click',()=>{const o=!plane.classList.contains('is-open');plane.classList.toggle('is-open',o);trig.setAttribute('aria-expanded',String(o));document.body.style.overflow=o?'hidden':'';setPreview(current)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&plane.classList.contains('is-open'))trig.click()});links.forEach(l=>{l.addEventListener('mouseenter',()=>{links.forEach(x=>x.classList.remove('is-preview'));l.classList.add('is-preview');setPreview(l.dataset.page)});l.addEventListener('mouseleave',()=>{l.classList.remove('is-preview');setPreview(current)});l.addEventListener('focus',()=>{l.classList.add('is-preview');setPreview(l.dataset.page)});l.addEventListener('blur',()=>{l.classList.remove('is-preview');setPreview(current)})})}
- // Entry: crisp SVG viewBox camera move aimed at the blue plane.
- const entry=document.querySelector('.entry-scroll'),svg=document.querySelector('.entry-svg'),fill=document.querySelector('.entry-fill'),cap=document.querySelector('.entry-caption'),intro=document.querySelector('.intro-blue');let smoothP=0,settleTimer=0,settled=!!(document.body.dataset.page==='home'&&((location.hash&&location.hash!=='#intro')||new URLSearchParams(location.search).has('section')));
- const start={x:-300,y:-300,w:1854,h:1854},end={x:606,y:638,w:145,h:240};const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
- function entryProgress(){if(!entry)return 1;const r=entry.getBoundingClientRect(),max=entry.offsetHeight-innerHeight;return clamp(-r.top/Math.max(1,max),0,1)}
- function tickEntry(){if(entry&&svg){const target=entryProgress();smoothP+=(target-smoothP)*.17;const e=ease(smoothP);svg.setAttribute('viewBox',`${lerp(start.x,end.x,e)} ${lerp(start.y,end.y,e)} ${lerp(start.w,end.w,e)} ${lerp(start.h,end.h,e)}`);fill.style.opacity=String(clamp((smoothP-.72)/.22,0,1));if(cap)cap.style.opacity=String(1-clamp(smoothP*3.2,0,1))}requestAnimationFrame(tickEntry)}requestAnimationFrame(tickEntry);
- function maybeSettle(){clearTimeout(settleTimer);if(settled||!intro||(location.hash&&location.hash!=='#intro')||new URLSearchParams(location.search).has('section'))return;settleTimer=setTimeout(()=>{if(entryProgress()>.86){settled=true;intro.scrollIntoView({behavior:'smooth',block:'start'})}},100)}addEventListener('scroll',()=>{if(scrollY<8&&!location.hash)settled=false;maybeSettle()},{passive:true});
+ // Entry: wind carries a field of angular autumn leaves away, revealing the studio mark.
+ const entry=document.querySelector('.branch-entry'),fill=entry?.querySelector('.entry-fill'),cap=entry?.querySelector('.entry-caption'),lockup=entry?.querySelector('.branch-lockup'),field=entry?.querySelector('.leaf-field'),intro=document.querySelector('.intro-blue');
+ const entryReduce=matchMedia('(prefers-reduced-motion: reduce)');
+ if(entry&&fill&&cap&&lockup&&field){
+   let frame=0,settleTimer=0,settled=false;
+   const progress=()=>{const stage=entry.querySelector('.entry-stage'),r=entry.getBoundingClientRect();return clamp(-r.top/Math.max(1,entry.offsetHeight-stage.offsetHeight),0,1)};
+   const direct=!!(location.hash||new URLSearchParams(location.search).has('section'));
+   if(!entryReduce.matches&&!direct&&scrollY<10){
+     let seed=72;const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+     const cols=innerWidth<650?4:7,rows=innerWidth<650?6:4;
+     const shades=['#013BFE','#013BFE','#f5f4ef','#566eec','#182e86','#c2c5d5'];
+     const ns='http://www.w3.org/2000/svg';
+     for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+       const leaf=document.createElementNS(ns,'svg');leaf.setAttribute('viewBox','-74 -158 148 164');leaf.classList.add('wind-leaf');
+       const path=document.createElementNS(ns,'path');path.setAttribute('d','M0 0 L-14 -22 -49 -28 -38 -45 -68 -76 -42 -81 -48 -108 -21 -91 -25 -122 -11 -115 0 -152 11 -115 25 -122 21 -91 48 -108 42 -81 68 -76 38 -45 49 -28 14 -22 Z');path.setAttribute('fill',shades[Math.floor(rand()*shades.length)]);leaf.append(path);const vein=document.createElementNS(ns,'path');vein.setAttribute('d','M0 9V-126 M0 -45L-42 -72 M0 -63L37 -89');vein.setAttribute('stroke','#050505');vein.setAttribute('stroke-width','4.5');vein.setAttribute('fill','none');leaf.append(vein);
+       const x=(col+.25+rand()*.5)*100/cols,y=(row+.2+rand()*.6)*100/rows;
+       const rot=Math.floor(rand()*250-125),size=(innerWidth<650?37:51)+rand()*(innerWidth<650?60:100);
+       leaf.style.cssText=`--x:${x}%;--y:${y}%;--size:${size}px;--rot:${rot}deg;--endrot:${rot+90+rand()*170}deg;--dy:${-24+rand()*48}vh;--delay:${Math.round(rand()*280)}ms;--dur:${Math.round(1240+rand()*510)}ms;--alpha:${.45+rand()*.52}`;
+       field.append(leaf);
+     }
+     entry.classList.add('branch-opening');
+     setTimeout(()=>{entry.classList.remove('branch-opening');field.replaceChildren()},2200);
+   }
+   function paint(){frame=0;const p=entryReduce.matches?0:progress();const q=clamp((p-.12)/.82,0,1);const e=q*q*(3-2*q);fill.style.clipPath=`circle(${e*150}% at 50% 50%)`;fill.style.opacity=String(p>.12?1:0);lockup.style.transform=`translate(-50%,-50%) scale(${1+p*.13})`;lockup.style.opacity=String(1-clamp((p-.42)/.38,0,1));cap.style.opacity=String(1-clamp(p*3.8,0,1));cap.style.pointerEvents=p>.28?'none':'';}
+   function queue(){if(!frame)frame=requestAnimationFrame(paint)}
+   addEventListener('scroll',()=>{queue();clearTimeout(settleTimer);if(scrollY<8)settled=false;if(!entryReduce.matches&&!settled&&!direct&&progress()>.88){settleTimer=setTimeout(()=>{settled=true;intro?.scrollIntoView({behavior:'smooth',block:'start'})},100)}},{passive:true});
+   addEventListener('resize',queue,{passive:true});entryReduce.addEventListener?.('change',queue);queue();
+ }
+
  // Home Studio lenses. Desktop keeps hover support; mobile is driven by scroll position.
  const studio=document.querySelector('.studio-home'),words=[...document.querySelectorAll('.studio-word')],scopy=document.querySelector('.studio-copy');const studioText=[
   {meta:'Framing / pacing / sequence / emotion',copy:'We use cinema as a way to think about attention: what enters the frame, what stays out, and when the audience is ready for the next beat.'},
@@ -68,7 +91,7 @@
  // Route curtain makes page-to-page movement feel continuous. Same-page section links close the menu and scroll directly.
  const curtain=document.createElement('div');curtain.className='route-curtain entering';document.body.appendChild(curtain);if(reduce)curtain.remove();
  const closeMenu=()=>{const p=document.querySelector('.menu-plane'),t=document.querySelector('.menu-trigger');if(p?.classList.contains('is-open')){p.classList.remove('is-open');t?.setAttribute('aria-expanded','false');document.body.style.overflow=''}};
- const homeIds=new Set(['intro','studio','expertise','thinking','contact']);
+ const homeIds=new Set(['intro','studio','expertise','services','thinking','contact']);
  const sectionFromUrl=u=>{try{const x=u instanceof URL?u:new URL(u,location.href);const q=x.searchParams.get('section');const h=x.hash.slice(1);return homeIds.has(q)?q:(homeIds.has(h)?h:null)}catch{return null}};
  const rememberHomeTarget=u=>{const id=sectionFromUrl(u);if(id)sessionStorage.setItem('ab:home-target',id);return id};
  const absoluteReturn=raw=>{const u=new URL(raw,location.href),id=sectionFromUrl(u);if(id){u.searchParams.set('section',id);u.hash=id;sessionStorage.setItem('ab:home-target',id)}return u.href};
