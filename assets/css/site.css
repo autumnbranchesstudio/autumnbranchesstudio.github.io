@@ -1261,3 +1261,23 @@
   .service-strip.active .service-title{opacity:0;transform:translateY(-22%)}
   .service-strip.active .service-detail{opacity:1;transform:translateY(0)}
 }
+
+/* v2.35 / Autumn branch entrance. Home only; no changes to content chapters. */
+.branch-entry{height:144vh;min-height:144svh;background:#050505}
+.branch-entry .entry-stage{background:#050505;isolation:isolate}
+.branch-lockup{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:clamp(210px,31vw,375px);text-align:center;z-index:1;will-change:transform,opacity}
+.branch-entry .branch-mark{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:1;display:block;margin:0 auto;will-change:auto}
+.branch-name{font-size:clamp(17px,2.4vw,28px);line-height:.95;font-weight:800;letter-spacing:-.055em;color:#f5f4ef;margin-top:-5%;}
+.branch-name span{display:block;color:#013BFE;font-size:.46em;letter-spacing:.22em;margin-top:9px;font-weight:800}
+.branch-entry .leaf-field{position:absolute;inset:0;overflow:hidden;z-index:2;pointer-events:none}
+.wind-leaf{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:auto;opacity:0;transform-origin:50% 60%;animation:wind-sweep var(--dur) cubic-bezier(.37,.01,.36,1) var(--delay) both}
+@keyframes wind-sweep{0%{opacity:0;transform:translate(-30vw,8vh) rotate(calc(var(--rot) - 65deg)) scale(.75)} 19%{opacity:var(--alpha)} 40%{opacity:var(--alpha);transform:translate(-50%,-50%) rotate(var(--rot)) scale(1)} 72%{opacity:var(--alpha)} 100%{opacity:0;transform:translate(115vw,var(--dy)) rotate(var(--endrot)) scale(.68)}}
+.branch-opening .branch-mark,.branch-opening .branch-name{animation:branch-reveal 1.75s cubic-bezier(.2,.7,.2,1) both}
+@keyframes branch-reveal{0%,33%{opacity:0;transform:scale(.91)} 100%{opacity:1;transform:scale(1)}}
+.branch-entry .entry-fill{z-index:3;opacity:0;clip-path:circle(0% at 50% 50%);will-change:clip-path,opacity}
+.branch-entry .entry-caption{z-index:4;color:#a8a8a8;cursor:pointer;text-decoration:none;padding:12px 22px;bottom:12px;}
+.branch-entry .entry-caption:hover{color:#f5f4ef}
+.branch-opening .entry-caption{animation:caption-reveal 1.65s ease both}
+@keyframes caption-reveal{0%,45%{opacity:0}100%{opacity:1}}
+@media(max-width:760px){.branch-entry{height:142dvh;min-height:142svh}.branch-lockup{width:clamp(195px,64vw,300px);top:48%}.branch-entry .entry-caption{bottom:calc(12px + env(safe-area-inset-bottom));}}
+@media(prefers-reduced-motion:reduce){.branch-entry{height:100svh!important;min-height:100svh!important}.branch-entry .entry-fill,.branch-entry .leaf-field{display:none!important}.branch-entry .branch-mark,.branch-entry .entry-caption{display:block!important}.branch-entry .branch-lockup{opacity:1!important;transform:translate(-50%,-50%)!important}}
