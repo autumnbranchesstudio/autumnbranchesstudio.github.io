@@ -1,50 +1,11 @@
-# autumnbranches studio
+# autumnbranches studio — v2.40
 
-Static portfolio website for autumnbranches studio.
-
-## Live site
-
-`https://autumnbranchesstudio.com/`
-
-The site is hosted on GitHub Pages from the `main` branch of the `autumnbranchesstudio.github.io` repository. The custom domain is configured through the included `CNAME` file.
-
-## SEO
-
-The site includes:
-
-- canonical URLs on the custom domain
-- Open Graph and Twitter/X sharing metadata
-- unique 1200×630 social preview images for the main pages and each concept study
-- Schema.org JSON-LD structured data
-- `robots.txt` and `sitemap.xml`
-- page-specific titles and meta descriptions
-- image dimensions plus lazy-loading for lower-page case-study imagery
-- `site.webmanifest` and `llms.txt`
-
-After deployment, submit `https://autumnbranchesstudio.com/sitemap.xml` in Google Search Console and Bing Webmaster Tools.
+Static portfolio site for https://autumnbranchesstudio.com/, hosted by GitHub Pages from main, repository root. Preserve CNAME and .nojekyll.
 
 ## Analytics
 
-`assets/js/analytics.js` supports either Plausible or GA4, but tracking is intentionally disabled until a real account/measurement ID is available. Each HTML page currently sets:
+All pages load /assets/js/analytics.js?v=2.40. Existing GA4 ID G-Y8Q6GT62GQ and Clarity project ykv9uyltu7 are retained. Optional tags load only after affirmative consent; the visitor may decline or change the preference. No ad storage or advertising personalisation is enabled by the implementation. The contact form remains connected to the existing Formspree endpoint. Custom events do not intentionally send personal form values. See privacy.html; the studio owner must review the notice and confirm provider retention, disclosures and applicable requirements before deployment.
 
-```js
-window.AUTUMNBRANCHES_ANALYTICS={provider:"none"};
-```
+## SEO
 
-To use Plausible, change it to:
-
-```js
-window.AUTUMNBRANCHES_ANALYTICS={provider:"plausible",domain:"autumnbranchesstudio.com"};
-```
-
-To use GA4, change it to:
-
-```js
-window.AUTUMNBRANCHES_ANALYTICS={provider:"ga4",id:"G-XXXXXXXXXX"};
-```
-
-Do not invent a GA4 ID. Use the Measurement ID from the actual Google Analytics property.
-
-## Contact form
-
-The homepage contact form submits to the configured Formspree endpoint.
+Canonical URLs, unique titles and descriptions, social preview metadata, updated structured data and sitemap. Portfolio cards now have real href links while retaining gallery animations. The 404 page remains noindex. Sitemap and robots.txt are served from the root. Images have intrinsic dimensions. See the separate v2.40 deployment guide for dashboard checks.

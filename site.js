@@ -98,12 +98,16 @@
  const form=document.getElementById('callForm');
  if(form)form.addEventListener('submit',async e=>{
    e.preventDefault();
+   if(form.dataset.sending==='true')return;
+   form.dataset.sending='true';
    const button=form.querySelector('.call-submit'),status=document.getElementById('formStatus'),original=button?.innerHTML||'Request a call <span>→</span>';
    if(button){button.disabled=true;button.setAttribute('aria-busy','true');button.innerHTML='Sending <span>…</span>'}
    if(status){status.classList.remove('is-success','is-error');status.textContent='Sending your note…'}
    try{
      const response=await fetch(form.action,{method:'POST',body:new FormData(form),headers:{Accept:'application/json'}});
      if(!response.ok)throw new Error('Form submission failed');
+     const selected=form.querySelector('select[name=service]')?.selectedOptions[0]?.textContent.trim();
+     window.abAnalytics?.event('generate_lead',{form_id:'callForm',service_name:selected||'Unspecified'});
      form.reset();
      if(status){status.classList.add('is-success');status.textContent='Message received. We’ll be in touch.'}
      if(button)button.innerHTML='Sent <span>✓</span>';
@@ -111,6 +115,7 @@
      if(status){status.classList.add('is-error');status.textContent='Couldn’t send that just now. Email us at reachautumnbranches@gmail.com.'}
      if(button)button.innerHTML=original;
    }finally{
+     delete form.dataset.sending;
      if(button){button.disabled=false;button.removeAttribute('aria-busy')}
    }
  });
