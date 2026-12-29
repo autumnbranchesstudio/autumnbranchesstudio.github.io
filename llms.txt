@@ -1,6 +1,6 @@
 # autumnbranches studio
 
-> Creative strategy studio for personal branding, content creation, social media strategy and website development.
+> Independent creative studio for brand and creative, social and content, web and digital, and marketing strategy.
 
 ## Main pages
 - Home: https://autumnbranchesstudio.com/
@@ -8,9 +8,10 @@
 - Selected work: https://autumnbranchesstudio.com/work/
 
 ## Services
-- Personal branding: positioning, voice and messaging, content pillars, thought leadership, social identity.
-- Content creation: content concepts, creative direction, copywriting, short-form video, carousels, stories, website development.
-- Social media management: strategy, planning, publishing, community rhythm, ongoing refinement.
+- Brand & Creative: Brand strategy & positioning, Visual identity, Brand guidelines, Art direction, Packaging & collateral.
+- Social & Content: Social media strategy, Content planning, Copywriting, Creative production, Ongoing social management.
+- Web & Digital: Website design & development, Landing pages, Digital experiences, Website content.
+- Marketing Strategy: Marketing audits, Competitor research, Brand positioning, Campaign planning, Performance reporting.
 
 ## Selected concept studies
 - Nura Wellness: https://autumnbranchesstudio.com/work/nura-wellness/

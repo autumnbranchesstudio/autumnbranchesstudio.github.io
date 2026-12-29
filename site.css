@@ -1451,3 +1451,76 @@
   .service-detail .items{grid-template-columns:1fr 1fr!important;gap:10px 13px!important}
   .service-detail .items span{font-size:clamp(16px,4.8vw,19px)!important}
 }
+
+/* v2.34: four service areas. The existing expertise strips stay intact. */
+.offerings{position:relative;background:#0a0a0a;padding:clamp(76px,9vw,145px) var(--page-pad) clamp(72px,8vw,120px);border-top:1px solid var(--line);color:#f5f4ef}
+.legacy-section-anchor{position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none}
+.offerings-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.65fr);gap:7vw;align-items:end;margin-bottom:clamp(34px,5vw,76px)}
+.offerings-kicker{color:#a4a4a4;font-size:11px;line-height:1.4;letter-spacing:.16em;text-transform:uppercase;margin-bottom:25px}
+.offerings-head h2{font-size:clamp(66px,9.5vw,150px);line-height:.8;letter-spacing:-.075em;font-weight:850;margin:0}
+.offerings-head p{margin:0;max-width:37ch;font-size:clamp(17px,1.5vw,24px);line-height:1.43;color:#b8b8b8;justify-self:end}
+.offerings-layout{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);border-top:1px solid #454545;border-bottom:1px solid #454545}
+.offering-tabs{display:none;flex-direction:column}
+.offerings.is-enhanced .offering-tabs{display:flex}
+.offering-tab{flex:1;width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) 27px;align-items:center;gap:clamp(10px,1.5vw,24px);min-height:105px;text-align:left;padding:20px clamp(14px,2.3vw,38px) 20px 0;border:0;border-bottom:1px solid #454545;background:transparent;color:#a2a2a2;cursor:pointer;position:relative;transition:color .25s ease,padding .35s var(--ease)}
+.offering-tab:last-child{border-bottom:0}
+.offering-tab[aria-selected="true"]{color:#fff;padding-left:16px}
+.offering-tab[aria-selected="true"]:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue)}
+.offering-tab:hover{color:#fff}
+.offering-tab:focus-visible{outline:2px solid #fff;outline-offset:-5px}
+.offering-num{font-size:11px;letter-spacing:.08em;font-variant-numeric:tabular-nums;align-self:center}
+.offering-name{font-size:clamp(24px,3vw,50px);letter-spacing:-.052em;line-height:1;font-weight:750}
+.offering-arrow{font-size:25px;line-height:1;justify-self:end;opacity:.5;transition:transform .25s ease,opacity .25s ease}
+.offering-tab[aria-selected="true"] .offering-arrow{opacity:1;transform:translate(2px,-2px)}
+.offering-panels{min-width:0;display:grid;grid-template-columns:1fr;gap:1px}
+.offerings:not(.is-enhanced) .offerings-layout{grid-template-columns:1fr}
+.offering-panel{background:var(--blue);color:#fff;display:flex;flex-direction:column;gap:clamp(28px,3vw,52px);justify-content:space-between;padding:clamp(28px,4vw,64px);min-height:490px;min-width:0}
+.offering-panel[hidden]{display:none}
+.offerings.is-enhanced .offering-panels{display:grid;grid-template-rows:1fr;grid-template-columns:minmax(0,1fr)}
+.offerings.is-enhanced .offering-panel:not([hidden]){animation:offering-in .32s var(--ease) both}
+@keyframes offering-in{from{opacity:.7}to{opacity:1}}
+.offering-panel:focus-visible{outline:2px solid #fff;outline-offset:-5px}
+.offering-panel-top{display:flex;justify-content:space-between;gap:12px;text-transform:uppercase;letter-spacing:.115em;font-size:11px;font-weight:700;line-height:1.45;color:#fff}
+.offering-panel-body h3{font-size:clamp(35px,4vw,66px);line-height:.96;letter-spacing:-.055em;margin:0 0 20px;font-weight:780;max-width:15ch}
+.offering-panel-body p{font-size:clamp(16px,1.3vw,21px);line-height:1.45;margin:0;max-width:43ch;color:#fff}
+.offering-items{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
+.offering-items li{border-top:1px solid rgba(255,255,255,.42);padding:12px 0;line-height:1.25;font-size:clamp(14px,1.15vw,18px);letter-spacing:-.012em}
+.offerings-foot{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:26px;color:#aaa;font-size:12px;letter-spacing:.03em}
+.offerings-contact{display:inline-flex;align-items:center;gap:12px;color:#fff;font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid #777;padding:7px 0;white-space:nowrap}
+.offerings-contact:hover{border-color:#fff}
+@media(max-width:950px){.offerings-head{gap:4vw}.offering-panel{min-height:470px}.offering-tab{grid-template-columns:23px minmax(0,1fr) 20px;gap:10px}.offering-arrow{font-size:21px}.offering-name{font-size:clamp(24px,3.3vw,36px)}}
+@media(max-width:760px){.offerings{padding:80px 20px}.offerings-head{grid-template-columns:1fr;gap:24px;margin-bottom:36px}.offerings-head h2{font-size:clamp(66px,16vw,100px)}.offerings-head p{justify-self:start;max-width:34ch}.offerings-layout{grid-template-columns:1fr}.offerings.is-enhanced .offering-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.offering-tab{min-height:96px;padding:16px 12px;grid-template-columns:minmax(0,1fr) 14px;gap:7px;align-content:center}.offering-tab:nth-child(odd){border-right:1px solid #454545}.offering-tab:last-child{border-bottom:1px solid #454545}.offering-tab[aria-selected="true"]{padding-left:12px;background:#171717}.offering-tab[aria-selected="true"]:before{width:auto;right:0;top:auto;height:3px}.offering-num{grid-column:1/-1;font-size:9px}.offering-name{font-size:clamp(19px,5.2vw,30px)}.offering-arrow{font-size:17px}.offering-panel{min-height:0;gap:34px;padding:28px 22px 22px}.offering-panel-body h3{font-size:clamp(36px,9vw,52px)}.offering-panel-top{font-size:10px}.offering-items{gap:0 13px}.offering-items li{font-size:14px}.offerings-foot{align-items:flex-start;flex-wrap:wrap;gap:10px}.offerings-foot>span{width:100%}}
+@media(max-width:360px){.offering-name{font-size:18px}.offering-items{grid-template-columns:1fr}.offering-panel{padding:25px 18px}}
+@media(prefers-reduced-motion:reduce){.entry-scroll{height:100svh!important;min-height:100svh!important}.entry-svg,.entry-caption{display:block!important}.entry-fill{opacity:0!important}.offerings.is-enhanced .offering-panel{animation:none!important}}
+/* Keep the service panel and index steady while the content switches. */
+.offerings.is-enhanced .offering-panel{grid-area:1/1;display:flex}
+.offerings.is-enhanced .offering-panel[hidden]{display:flex;visibility:hidden;pointer-events:none;animation:none}
+
+/* v2.35 / Autumn branch entrance. Home only; no changes to content chapters. */
+.branch-entry{height:144vh;min-height:144svh;background:#050505}
+.branch-entry .entry-stage{background:#050505;isolation:isolate}
+.branch-lockup{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:clamp(210px,31vw,375px);text-align:center;z-index:1;will-change:transform,opacity}
+.branch-entry .branch-mark{position:relative;inset:auto;width:100%;height:auto;aspect-ratio:340/260;display:block;margin:0 auto;will-change:auto}
+.branch-name{font-size:clamp(17px,2.4vw,28px);line-height:.95;font-weight:800;letter-spacing:-.055em;color:#f5f4ef;margin-top:-2%;}
+.branch-name span{display:block;color:#013BFE;font-size:.46em;letter-spacing:.22em;margin-top:9px;font-weight:800}
+.branch-entry .leaf-field{position:absolute;inset:0;overflow:hidden;z-index:2;pointer-events:none}
+.wind-leaf{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:auto;opacity:0;transform-origin:50% 60%;animation:wind-sweep var(--dur) cubic-bezier(.37,.01,.36,1) var(--delay) both}
+@keyframes wind-sweep{0%{opacity:0;transform:translate(-30vw,8vh) rotate(calc(var(--rot) - 65deg)) scale(.75)} 19%{opacity:var(--alpha)} 40%{opacity:var(--alpha);transform:translate(-50%,-50%) rotate(var(--rot)) scale(1)} 72%{opacity:var(--alpha)} 100%{opacity:0;transform:translate(115vw,var(--dy)) rotate(var(--endrot)) scale(.68)}}
+.branch-opening .branch-mark,.branch-opening .branch-name{animation:branch-reveal 1.75s cubic-bezier(.2,.7,.2,1) both}
+@keyframes branch-reveal{0%,33%{opacity:0;transform:scale(.91)} 100%{opacity:1;transform:scale(1)}}
+.branch-entry .entry-fill{z-index:3;opacity:0;clip-path:circle(0% at 50% 50%);will-change:clip-path,opacity}
+.branch-entry .entry-caption{z-index:4;color:#a8a8a8;cursor:pointer;text-decoration:none;padding:12px 22px;bottom:12px;}
+.branch-entry .entry-caption:hover{color:#f5f4ef}
+.branch-opening .entry-caption{animation:caption-reveal 1.65s ease both}
+@keyframes caption-reveal{0%,45%{opacity:0}100%{opacity:1}}
+@media(max-width:760px){.branch-entry{height:142dvh;min-height:142svh}.branch-lockup{width:clamp(195px,64vw,300px);top:48%}.branch-entry .entry-caption{bottom:calc(12px + env(safe-area-inset-bottom));}}
+@media(prefers-reduced-motion:reduce){.branch-entry{height:100svh!important;min-height:100svh!important}.branch-entry .entry-fill,.branch-entry .leaf-field{display:none!important}.branch-entry .branch-mark,.branch-entry .entry-caption{display:block!important}.branch-entry .branch-lockup{opacity:1!important;transform:translate(-50%,-50%)!important}}
+
+/* v2.37: overlap the real intro with the entrance, so the blue wipe reveals content directly. */
+body.home-handoff{overflow-x:clip}
+.branch-entry.is-handoff{height:118svh;min-height:118svh;background:transparent;z-index:2;pointer-events:none}
+.branch-entry.is-handoff .entry-stage{height:100svh;min-height:100svh;will-change:opacity}
+.branch-entry.is-handoff .entry-caption{pointer-events:auto}
+.branch-entry.is-handoff + .intro-blue{margin-top:-100svh;scroll-margin-top:0}
+/* Match the uncovered top edge to the incoming intro during the crossfade. */
+body.home-handoff #main{background:linear-gradient(to bottom,var(--blue) 0 18svh,transparent 18svh)}

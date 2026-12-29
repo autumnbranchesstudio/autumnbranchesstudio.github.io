@@ -5,30 +5,84 @@
  const entrySection=document.querySelector('.entry-scroll');
  // No strip over the Frame entrance. After entry, the strip matches the exact section background beneath it.
  function usableBg(el){let node=el;while(node&&node!==document.documentElement){const c=getComputedStyle(node).backgroundColor;if(c&&c!=='transparent'){const m=c.match(/rgba?\(([^)]+)\)/);if(m){const parts=m[1].split(',').map(v=>v.trim());const alpha=parts.length>3?Number(parts[3]):1;if(alpha>.04)return c}}node=node.parentElement}return '#050505'}
- function tickHeader(){if(header){const headerH=header.offsetHeight||78,er=entrySection?.getBoundingClientRect();const inEntry=!!(er&&er.bottom>headerH&&er.top<innerHeight);header.classList.toggle('entry-overlay',inEntry);if(!inEntry){const probeY=Math.min(innerHeight-1,headerH+4);const under=document.elementFromPoint(Math.max(1,innerWidth/2),probeY);const bg=usableBg(under);header.style.setProperty('--header-bg',bg);const nums=(bg.match(/[\d.]+/g)||[]).map(Number);const blue=nums.length>=3&&Math.abs(nums[0]-1)<8&&Math.abs(nums[1]-59)<10&&Math.abs(nums[2]-254)<10;header.classList.toggle('on-blue',blue)}else{header.classList.remove('on-blue')}}requestAnimationFrame(tickHeader)}requestAnimationFrame(tickHeader);
+ function tickHeader(){if(header){const headerH=header.offsetHeight||78,er=entrySection?.getBoundingClientRect();const handoff=entrySection?.classList.contains('is-handoff'),inEntry=handoff?entrySection.dataset.handoffDone!=='true':!!(er&&er.bottom>headerH&&er.top<innerHeight);header.classList.toggle('entry-overlay',inEntry);if(!inEntry){const probeY=Math.min(innerHeight-1,headerH+4);const under=document.elementFromPoint(Math.max(1,innerWidth/2),probeY);const bg=usableBg(under);header.style.setProperty('--header-bg',bg);const nums=(bg.match(/[\d.]+/g)||[]).map(Number);const blue=nums.length>=3&&Math.abs(nums[0]-1)<8&&Math.abs(nums[1]-59)<10&&Math.abs(nums[2]-254)<10;header.classList.toggle('on-blue',blue)}else{header.classList.toggle('on-blue',handoff&&entrySection.dataset.handoffBlue==='true')}}requestAnimationFrame(tickHeader)}requestAnimationFrame(tickHeader);
  // Full screen menu.
  const trig=document.querySelector('.menu-trigger'),plane=document.querySelector('.menu-plane'),links=[...document.querySelectorAll('.menu-link')],copy=document.querySelector('.menu-copy');
  const current=document.body.dataset.page||'home';
- const texts={home:['Home','Start at the threshold.'],studio:['Studio','Cinema / Literature / Architecture'],expertise:['Expertise','Personal branding / Content / Social'],work:['Work','Selected concept studies'],thinking:['Thinking','Notes published on Substack'],contact:['Contact','Start a conversation.']};
+ const texts={home:['Home','Start at the threshold.'],studio:['Studio','Cinema / Literature / Architecture'],expertise:['Expertise','Brand / Social / Web / Marketing'],work:['Work','Selected concept studies'],thinking:['Thinking','Notes published on Substack'],contact:['Contact','Start a conversation.']};
  function setPreview(k){if(!copy)return;copy.classList.add('swap');setTimeout(()=>{const t=texts[k]||texts[current]||texts.home;copy.innerHTML=`<strong>${t[0]}</strong>${t[1]}`;copy.classList.remove('swap')},120)}
  if(trig&&plane){trig.addEventListener('click',()=>{const o=!plane.classList.contains('is-open');plane.classList.toggle('is-open',o);trig.setAttribute('aria-expanded',String(o));document.body.style.overflow=o?'hidden':'';setPreview(current)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&plane.classList.contains('is-open'))trig.click()});links.forEach(l=>{l.addEventListener('mouseenter',()=>{links.forEach(x=>x.classList.remove('is-preview'));l.classList.add('is-preview');setPreview(l.dataset.page)});l.addEventListener('mouseleave',()=>{l.classList.remove('is-preview');setPreview(current)});l.addEventListener('focus',()=>{l.classList.add('is-preview');setPreview(l.dataset.page)});l.addEventListener('blur',()=>{l.classList.remove('is-preview');setPreview(current)})})}
- // Entry: crisp SVG viewBox camera move aimed at the blue plane.
- const entry=document.querySelector('.entry-scroll'),svg=document.querySelector('.entry-svg'),fill=document.querySelector('.entry-fill'),cap=document.querySelector('.entry-caption'),intro=document.querySelector('.intro-blue');let smoothP=0,settleTimer=0,settled=!!(document.body.dataset.page==='home'&&((location.hash&&location.hash!=='#intro')||new URLSearchParams(location.search).has('section')));
- const start={x:-300,y:-300,w:1854,h:1854},end={x:606,y:638,w:145,h:240};const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
- function entryProgress(){if(!entry)return 1;const r=entry.getBoundingClientRect(),max=entry.offsetHeight-innerHeight;return clamp(-r.top/Math.max(1,max),0,1)}
- function tickEntry(){if(entry&&svg){const target=entryProgress();smoothP+=(target-smoothP)*.17;const e=ease(smoothP);svg.setAttribute('viewBox',`${lerp(start.x,end.x,e)} ${lerp(start.y,end.y,e)} ${lerp(start.w,end.w,e)} ${lerp(start.h,end.h,e)}`);fill.style.opacity=String(clamp((smoothP-.72)/.22,0,1));if(cap)cap.style.opacity=String(1-clamp(smoothP*3.2,0,1))}requestAnimationFrame(tickEntry)}requestAnimationFrame(tickEntry);
- function maybeSettle(){clearTimeout(settleTimer);if(settled||!intro||(location.hash&&location.hash!=='#intro')||new URLSearchParams(location.search).has('section'))return;settleTimer=setTimeout(()=>{if(entryProgress()>.86){settled=true;intro.scrollIntoView({behavior:'smooth',block:'start'})}},100)}addEventListener('scroll',()=>{if(scrollY<8&&!location.hash)settled=false;maybeSettle()},{passive:true});
- // Home Studio lenses. Desktop keeps hover support; mobile is driven by scroll position.
- const studio=document.querySelector('.studio-home'),words=[...document.querySelectorAll('.studio-word')],scopy=document.querySelector('.studio-copy');const studioText=[
-  {meta:'Framing / pacing / sequence / emotion',copy:'We use cinema as a way to think about attention: what enters the frame, what stays out, and when the audience is ready for the next beat.'},
-  {meta:'Voice / character / narrative / point of view',copy:'Literature keeps the work human. It asks who is speaking, what they believe, and why someone should keep listening.'},
-  {meta:'Structure / hierarchy / rhythm / space',copy:'Architecture teaches us to organise information so people can move through it clearly, with hierarchy, rhythm and room to breathe.'}
- ];let hoverIndex=null,last=-1,studioSwapTimer=0;
- const mobileStudio=matchMedia('(max-width:760px)');
- function renderStudio(i,immediate=false){if(i===last&&hoverIndex===null)return;last=i;words.forEach((w,j)=>w.classList.toggle('is-active',j===i));if(!scopy)return;const d=studioText[i],paint=()=>{scopy.innerHTML=`<p>${d.copy}</p><div class="studio-meta">${d.meta}</div>`;requestAnimationFrame(()=>scopy.classList.remove('is-switching'))};clearTimeout(studioSwapTimer);if(immediate){paint();return}scopy.classList.add('is-switching');studioSwapTimer=setTimeout(paint,100)}
- function pinStudioFocus(i){words.forEach((w,j)=>{const on=j===i;w.style.opacity=on?'1':'.24';w.style.transform=on?'translateX(14px)':'translateX(0px)'})}
- words.forEach((w,i)=>{w.addEventListener('mouseenter',()=>{if(mobileStudio.matches)return;hoverIndex=i;pinStudioFocus(i);renderStudio(i)});w.addEventListener('mouseleave',()=>{if(mobileStudio.matches)return;hoverIndex=null;last=-1});w.addEventListener('focus',()=>{if(mobileStudio.matches)return;hoverIndex=i;pinStudioFocus(i);renderStudio(i)});w.addEventListener('blur',()=>{if(mobileStudio.matches)return;hoverIndex=null;last=-1})});
- function tickStudio(){if(studio&&hoverIndex===null){const r=studio.getBoundingClientRect(),max=Math.max(1,studio.offsetHeight-innerHeight),p=clamp(-r.top/max,0,1),centers=[0,.5,1];if(innerWidth>760){words.forEach((w,j)=>{const focus=clamp(1-Math.abs(p-centers[j])*2.25,0,1);w.style.opacity=(.3+.7*focus).toFixed(3);w.style.transform=`translateX(${(11*focus).toFixed(1)}px)`});const idx=p<.25?0:(p<.75?1:2);renderStudio(idx)}else{const visible=r.bottom>0&&r.top<innerHeight;if(visible){words.forEach((w,j)=>{const focus=clamp(1-Math.abs(p-centers[j])*2.05,0,1);w.style.opacity=(.34+.66*focus).toFixed(3);w.style.transform=`translateX(${(8*focus).toFixed(1)}px)`});const idx=p<1/3?0:(p<2/3?1:2);renderStudio(idx)}}}requestAnimationFrame(tickStudio)}if(words.length){renderStudio(0,true);requestAnimationFrame(tickStudio)}
+ // Entry: wind carries a field of angular autumn leaves away, revealing the studio mark.
+ const entry=document.querySelector('.branch-entry'),fill=entry?.querySelector('.entry-fill'),cap=entry?.querySelector('.entry-caption'),lockup=entry?.querySelector('.branch-lockup'),field=entry?.querySelector('.leaf-field'),intro=document.querySelector('.intro-blue');
+ const entryReduce=matchMedia('(prefers-reduced-motion: reduce)');
+ if(entry&&fill&&cap&&lockup&&field){
+   let frame=0,settleTimer=0,lastY=scrollY;
+   const stage=entry.querySelector('.entry-stage');
+   function syncMode(){entry.classList.toggle('is-handoff',!entryReduce.matches);document.body.classList.toggle('home-handoff',!entryReduce.matches)}
+   syncMode();
+   const progress=()=>{const r=entry.getBoundingClientRect();return clamp(-r.top/Math.max(1,entry.offsetHeight-stage.offsetHeight),0,1)};
+   const direct=!!(location.hash||new URLSearchParams(location.search).has('section'));
+   if(!entryReduce.matches&&!direct&&scrollY<10){
+     let seed=72;const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+     const cols=innerWidth<650?4:7,rows=innerWidth<650?6:4;
+     const shades=['#013BFE','#013BFE','#f5f4ef','#566eec','#182e86','#c2c5d5'];
+     const ns='http://www.w3.org/2000/svg';
+     for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
+       const leaf=document.createElementNS(ns,'svg');leaf.setAttribute('viewBox','-74 -158 148 164');leaf.classList.add('wind-leaf');
+       const path=document.createElementNS(ns,'path');path.setAttribute('d','M0 0 L-14 -22 -49 -28 -38 -45 -68 -76 -42 -81 -48 -108 -21 -91 -25 -122 -11 -115 0 -152 11 -115 25 -122 21 -91 48 -108 42 -81 68 -76 38 -45 49 -28 14 -22 Z');path.setAttribute('fill',shades[Math.floor(rand()*shades.length)]);leaf.append(path);const vein=document.createElementNS(ns,'path');vein.setAttribute('d','M0 9V-126 M0 -45L-42 -72 M0 -63L37 -89');vein.setAttribute('stroke','#050505');vein.setAttribute('stroke-width','4.5');vein.setAttribute('fill','none');leaf.append(vein);
+       const x=(col+.25+rand()*.5)*100/cols,y=(row+.2+rand()*.6)*100/rows;
+       const rot=Math.floor(rand()*250-125),size=(innerWidth<650?37:51)+rand()*(innerWidth<650?60:100);
+       leaf.style.cssText=`--x:${x}%;--y:${y}%;--size:${size}px;--rot:${rot}deg;--endrot:${rot+90+rand()*170}deg;--dy:${-24+rand()*48}vh;--delay:${Math.round(rand()*280)}ms;--dur:${Math.round(1240+rand()*510)}ms;--alpha:${.45+rand()*.52}`;
+       field.append(leaf);
+     }
+     entry.classList.add('branch-opening');
+     setTimeout(()=>{entry.classList.remove('branch-opening');field.replaceChildren()},2200);
+   }
+   const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
+   function paint(){
+     frame=0;
+     const p=entryReduce.matches?0:progress();
+     const radius=ease((p-.035)/.58)*150;
+     fill.style.clipPath=`circle(${radius}% at 50% 50%)`;
+     fill.style.opacity=String(p>.035?1:0);
+     lockup.style.transform=`translate(-50%,-50%) scale(${1+p*.10})`;
+     lockup.style.opacity=String(1-ease((p-.12)/.37));
+     cap.style.opacity=String(1-ease(p/.30));
+     cap.style.pointerEvents=p>.25?'none':'';
+     cap.tabIndex=p>.25?-1:0;
+     // Crossfade the entire entry layer onto the real intro, not an empty blue screen.
+     stage.style.opacity=String(1-ease((p-.23)/.56));
+     stage.style.visibility=p>=.79?'hidden':'';
+     entry.dataset.handoffDone=String(p>=.79);
+     entry.dataset.handoffBlue=String(p>.48);
+     if(intro)intro.style.pointerEvents=!entryReduce.matches&&p<.79?'none':'';
+   }
+   function queue(){if(!frame)frame=requestAnimationFrame(paint)}
+   addEventListener('scroll',()=>{
+     const y=scrollY,down=y>lastY;lastY=y;
+     queue();clearTimeout(settleTimer);
+     const p=progress();
+     // A normal downward wheel/swipe can complete the short handoff; upward scrolling is never snapped.
+     if(down&&!entryReduce.matches&&!direct&&p>.32&&p<.985){
+       settleTimer=setTimeout(()=>{
+         const q=progress();if(q>.32&&q<.985&&intro)window.scrollTo({top:intro.getBoundingClientRect().top+scrollY,behavior:'smooth'});
+       },120);
+     }
+   },{passive:true});
+   intro?.addEventListener('focusin',()=>{if(!entryReduce.matches&&progress()<.79)window.scrollTo({top:intro.getBoundingClientRect().top+scrollY,behavior:'auto'})});
+   addEventListener('resize',queue,{passive:true});
+   entryReduce.addEventListener?.('change',()=>{clearTimeout(settleTimer);syncMode();queue()});queue();
+ }
+
+ // Four offerings: stable service index, click/touch/keyboard and desktop hover.
+ const offeringTabs=[...document.querySelectorAll('.offering-tab')],offeringPanels=[...document.querySelectorAll('.offering-panel')];
+ if(offeringTabs.length&&offeringTabs.length===offeringPanels.length){
+   const section=document.querySelector('.offerings'),tabList=section.querySelector('.offering-tabs'),finePointer=matchMedia('(hover:hover) and (pointer:fine)');
+   tabList.setAttribute('role','tablist');section.classList.add('is-enhanced');
+   function selectOffering(index,focus=false){offeringTabs.forEach((tab,i)=>{const on=i===index;tab.setAttribute('aria-selected',String(on));tab.tabIndex=on?0:-1;offeringPanels[i].hidden=!on;offeringPanels[i].inert=!on;offeringPanels[i].setAttribute('aria-hidden',String(!on))});if(focus)offeringTabs[index].focus()}
+   offeringTabs.forEach((tab,i)=>{tab.setAttribute('role','tab');offeringPanels[i].setAttribute('role','tabpanel');offeringPanels[i].tabIndex=0;tab.addEventListener('click',()=>selectOffering(i));tab.addEventListener('pointerenter',()=>{if(finePointer.matches&&!tabList.contains(document.activeElement))selectOffering(i)});tab.addEventListener('keydown',e=>{let next=null;if(['ArrowDown','ArrowRight'].includes(e.key))next=(i+1)%offeringTabs.length;else if(['ArrowUp','ArrowLeft'].includes(e.key))next=(i+offeringTabs.length-1)%offeringTabs.length;else if(e.key==='Home')next=0;else if(e.key==='End')next=offeringTabs.length-1;if(next!==null){e.preventDefault();selectOffering(next,true)}})});
+   selectOffering(0);
+ }
  // Expertise strips: desktop uses hover/focus; mobile reveals automatically as each row crosses the reading zone.
  const serviceRows=[...document.querySelectorAll('.service-strip')];
  const mobileServices=matchMedia('(max-width:760px)');
@@ -82,7 +136,7 @@
  addEventListener('pageshow',e=>{const nav=performance.getEntriesByType?.('navigation')?.[0];if(e.persisted||nav?.type==='back_forward')resetRouteCurtain()});
  addEventListener('popstate',resetRouteCurtain);
  const closeMenu=()=>{const p=document.querySelector('.menu-plane'),t=document.querySelector('.menu-trigger');if(p?.classList.contains('is-open')){p.classList.remove('is-open');t?.setAttribute('aria-expanded','false');document.body.style.overflow=''}};
- const homeIds=new Set(['intro','studio','expertise','thinking','contact']);
+ const homeIds=new Set(['intro','studio','expertise','services','thinking','contact']);
  const sectionFromUrl=u=>{try{const x=u instanceof URL?u:new URL(u,location.href);const q=x.searchParams.get('section');const h=x.hash.slice(1);return homeIds.has(q)?q:(homeIds.has(h)?h:null)}catch{return null}};
  const sectionFromReturn=u=>{try{const x=u instanceof URL?u:new URL(u,location.href);const raw=x.searchParams.get('return');return raw?sectionFromUrl(new URL(raw,x)):null}catch{return null}};
  const rememberHomeTarget=u=>{const id=sectionFromUrl(u)||sectionFromReturn(u);if(id)sessionStorage.setItem('ab:home-target',id);return id};
@@ -97,7 +151,7 @@
      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank')return;
      const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;
      rememberHomeTarget(u);
-     if(u.pathname===location.pathname&&u.hash){const target=document.querySelector(u.hash);if(target){e.preventDefault();closeMenu();const id=sectionFromUrl(u);if(id){const here=new URL(location.href);here.searchParams.set('section',id);here.hash=id;history.replaceState({...(history.state||{}),abHomeTarget:id},'',here.pathname+here.search+here.hash)}else history.replaceState(history.state,'',u.hash);const hh=document.querySelector('.site-header')?.offsetHeight||78;const y=target.getBoundingClientRect().top+scrollY-hh;window.scrollTo({top:Math.max(0,y),behavior:reduce?'auto':'smooth'})}return}
+     if(u.pathname===location.pathname&&u.hash){const target=document.querySelector(u.hash);if(target){e.preventDefault();closeMenu();const id=sectionFromUrl(u);if(id){const here=new URL(location.href);here.searchParams.set('section',id);here.hash=id;history.replaceState({...(history.state||{}),abHomeTarget:id},'',here.pathname+here.search+here.hash)}else history.replaceState(history.state,'',u.hash);const hh=document.querySelector('.site-header')?.offsetHeight||78;const y=target.getBoundingClientRect().top+scrollY-(target.id==='intro'&&document.body.classList.contains('home-handoff')?0:hh);window.scrollTo({top:Math.max(0,y),behavior:reduce?'auto':'smooth'})}return}
      if(document.body.dataset.page==='home'){const backTo=homeTargetForLink(a,u);if(backTo)primeHomeHistory(backTo)}
      if(reduce)return;
      e.preventDefault();curtain.classList.remove('entering');curtain.classList.add('leaving');setTimeout(()=>location.href=u.href,410);
@@ -116,7 +170,7 @@
  if(document.body.dataset.page==='home'){
    if('scrollRestoration' in history)history.scrollRestoration='manual';
    const requestedHomeTarget=()=>{const params=new URLSearchParams(location.search),hash=location.hash.slice(1),state=history.state?.abHomeTarget,stored=sessionStorage.getItem('ab:home-target');return homeIds.has(params.get('section'))?params.get('section'):(homeIds.has(hash)?hash:(homeIds.has(state)?state:(homeIds.has(stored)?stored:null)))};
-   const placeHomeTarget=()=>{const requested=requestedHomeTarget();if(!requested)return false;const target=document.getElementById(requested);if(!target)return false;const hh=document.querySelector('.site-header')?.offsetHeight||78;const y=target.getBoundingClientRect().top+scrollY-hh;window.scrollTo({top:Math.max(0,y),behavior:'auto'});sessionStorage.removeItem('ab:home-target');return true};
+   const placeHomeTarget=()=>{const requested=requestedHomeTarget();if(!requested)return false;const target=document.getElementById(requested);if(!target)return false;const hh=document.querySelector('.site-header')?.offsetHeight||78;const y=target.getBoundingClientRect().top+scrollY-(target.id==='intro'&&document.body.classList.contains('home-handoff')?0:hh);window.scrollTo({top:Math.max(0,y),behavior:'auto'});sessionStorage.removeItem('ab:home-target');return true};
    const settleHomeTarget=()=>{if(!requestedHomeTarget())return;placeHomeTarget();requestAnimationFrame(()=>requestAnimationFrame(placeHomeTarget));[60,160,360,700].forEach(ms=>setTimeout(placeHomeTarget,ms))};
    settleHomeTarget();
    addEventListener('pageshow',()=>{resetRouteCurtain();settleHomeTarget()});
